@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKYWAY TRAVEL — Aviachipta va Sayohat Bron</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    body { background-color: #f1f5f9; color: #0f172a; min-height: 100vh; }
+  </style>
+</head>
+<body class="pb-14">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 text-white px-4 py-3 text-sm font-bold shadow-2xl">
+    <i data-lucide="plane" class="w-4 h-4 text-sky-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center">
+          <i data-lucide="plane" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-black text-lg text-slate-900 tracking-tight">SKYWAY<span class="text-sky-600">TRAVEL</span></div>
+          <div class="text-[11px] text-slate-500">Global Flights • Muallif: Azizjon</div>
+        </div>
+      </div>
+      <button onclick="openBookingsModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold cursor-pointer">
+        <i data-lucide="ticket" class="w-4 h-4 text-sky-600"></i>
+        <span>Bronlarim (<span id="bookingBadge">0</span>)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- Qidiruv Banneri (Haqiqiy sayohat fotosurati bilan) -->
+    <section class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-lg">
+      <img
+        src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=80"
+        alt="Samolyot qanoti bulutlar ustida"
+        class="w-full h-72 sm:h-80 object-cover opacity-40"
+        onerror="this.src='https://placehold.co/1200x400/0c4a6e/ffffff?text=SKYWAY+TRAVEL'"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent p-5 sm:p-8 flex flex-col justify-end space-y-4">
+        <div>
+          <h1 class="text-2xl sm:text-4xl font-black">Qayerga parvoz qilmoqchisiz?</h1>
+          <p class="text-xs sm:text-sm text-slate-200 mt-1">Eng qulay xalqaro va mahalliy aviaqatnovlarni tanlang</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white p-4 rounded-2xl text-slate-900 shadow-xl">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 uppercase block mb-1">Qayerdan</label>
+            <select id="fromCity" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+              <option value="Toshkent (TAS)">Toshkent (TAS)</option>
+              <option value="Samarqand (SKD)">Samarqand (SKD)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 uppercase block mb-1">Qayerga</label>
+            <select id="toCity" onchange="searchFlights()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+              <option value="all">Barcha yo‘nalishlar</option>
+              <option value="Istanbul (IST)">Istanbul (IST)</option>
+              <option value="Dubai (DXB)">Dubai (DXB)</option>
+              <option value="London (LHR)">London (LHR)</option>
+              <option value="Seul (ICN)">Seul (ICN)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 uppercase block mb-1">Sana</label>
+            <input id="flightDate" type="date" value="2026-12-20" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold outline-none" />
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 uppercase block mb-1">Xizmat sinfi</label>
+            <select id="cabinClass" onchange="searchFlights()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+              <option value="Economy">Economy (1.0x)</option>
+              <option value="Business">Business (2.2x)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mavjud Reyslar -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">Mavjud Aviaqatnovlar</h2>
+        <span id="flightCount" class="text-xs font-bold text-slate-500">0 ta reys</span>
+      </div>
+      <div id="flightsList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Bronlar Modali -->
+  <div id="bookingsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between bg-slate-50">
+        <h3 class="font-black text-slate-900 flex items-center gap-2">
+          <i data-lucide="ticket" class="w-4 h-4 text-sky-600"></i>
+          <span>Rasmiylashtirilgan Bronlar</span>
+        </h3>
+        <button onclick="closeBookingsModal()" class="text-slate-500 hover:text-slate-900 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="bookingsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const FLIGHTS = [
+      {
+        id: 1,
+        airline: 'Uzbekistan Airways',
+        code: 'HY-271',
+        from: 'Toshkent (TAS)',
+        to: 'Istanbul (IST)',
+        dep: '08:30',
+        arr: '12:15',
+        dur: '5s 45m',
+        basePrice: 3450000,
+        img: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=300&q=80'
+      },
+      {
+        id: 2,
+        airline: 'FlyDubai',
+        code: 'FZ-1942',
+        from: 'Toshkent (TAS)',
+        to: 'Dubai (DXB)',
+        dep: '14:10',
+        arr: '17:20',
+        dur: '4s 10m',
+        basePrice: 3890000,
+        img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=300&q=80'
+      },
+      {
+        id: 3,
+        airline: 'Turkish Airlines',
+        code: 'TK-369',
+        from: 'Toshkent (TAS)',
+        to: 'Istanbul (IST)',
+        dep: '19:45',
+        arr: '23:25',
+        dur: '5s 40m',
+        basePrice: 4120000,
+        img: 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=300&q=80'
+      },
+      {
+        id: 4,
+        airline: 'Asiana Airlines',
+        code: 'OZ-574',
+        from: 'Toshkent (TAS)',
+        to: 'Seul (ICN)',
+        dep: '22:00',
+        arr: '08:15',
+        dur: '6s 15m',
+        basePrice: 5600000,
+        img: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=300&q=80'
+      },
+      {
+        id: 5,
+        airline: 'British Airways',
+        code: 'BA-142',
+        from: 'Toshkent (TAS)',
+        to: 'London (LHR)',
+        dep: '06:20',
+        arr: '10:30',
+        dur: '8s 10m',
+        basePrice: 6850000,
+        img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=300&q=80'
+      }
+    ];
+
+    let bookings = JSON.parse(localStorage.getItem('skyway_bookings_v2') || '[]');
+
+    function refreshIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      refreshIcons();
+      clearTimeout(window._t);
+      window._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2600);
+    }
+
+    function updateBadge() {
+      document.getElementById('bookingBadge').textContent = bookings.length;
+    }
+
+    function searchFlights() {
+      const to = document.getElementById('toCity').value;
+      const cabin = document.getElementById('cabinClass').value;
+      const mult = cabin === 'Business' ? 2.2 : 1.0;
+
+      const list = FLIGHTS.filter(f => to === 'all' || f.to === to);
+      document.getElementById('flightCount').textContent = `${list.length} ta reys topildi`;
+
+      const container = document.getElementById('flightsList');
+      container.innerHTML = '';
+
+      list.forEach(f => {
+        const finalPrice = Math.round(f.basePrice * mult);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs';
+        card.innerHTML = `
+          <div class="flex items-center gap-4">
+            <img src="${f.img}" alt="${f.to}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-100" onerror="this.src='https://placehold.co/120x120/e0f2fe/0369a1?text=Flight'" />
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-sm text-sky-950">${f.airline}</span>
+                <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${f.code}</span>
+                <span class="text-xs font-bold text-sky-600">• ${cabin}</span>
+              </div>
+              <div class="text-lg font-black text-slate-900">
+                ${f.dep} <span class="text-slate-400 text-sm">→</span> ${f.arr}
+                <span class="text-xs font-semibold text-slate-500 ml-2">(${f.dur})</span>
+              </div>
+              <div class="text-xs text-slate-500">${f.from} ⇒ ${f.to}</div>
+            </div>
+          </div>
+
+          <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
+            <div class="text-lg font-black text-sky-700">${finalPrice.toLocaleString('uz-UZ')} so‘m</div>
+            <button onclick="bookFlight(${f.id}, '${cabin}', ${finalPrice})" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold cursor-pointer transition">
+              Bron qilish
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    function bookFlight(id, cabin, price) {
+      const f = FLIGHTS.find(x => x.id === id);
+      if (!f) return;
+      const date = document.getElementById('flightDate').value || '2026-12-20';
+      const ticket = {
+        pnr: 'PNR-' + Math.floor(10000 + Math.random() * 90000),
+        flight: `${f.airline} (${f.code})`,
+        route: `${f.from} → ${f.to}`,
+        date,
+        cabin,
+        price
+      };
+      bookings.unshift(ticket);
+      localStorage.setItem('skyway_bookings_v3', JSON.stringify(bookings));
+      updateBadge();
+      showToast(`Chipta bron qilindi! Kod: ${ticket.pnr}`);
+    }
+
+    function openBookingsModal() {
+      const box = document.getElementById('bookingsList');
+      if (bookings.length === 0) {
+        box.innerHTML = `<div class="text-center text-slate-400 py-8 text-sm">Hali bron qilingan chiptalar yo‘q.</div>`;
+      } else {
+        box.innerHTML = '';
+        bookings.forEach(b => {
+          const item = document.createElement('div');
+          item.className = 'border border-slate-200 rounded-xl p-3.5 bg-sky-50/50 space-y-1';
+          item.innerHTML = `
+            <div class="flex justify-between items-center">
+              <span class="font-mono font-black text-xs bg-sky-900 text-white px-2.5 py-0.5 rounded">${b.pnr}</span>
+              <span class="text-xs font-bold text-emerald-700">${b.cabin}</span>
+            </div>
+            <div class="font-bold text-sm text-slate-900">${b.route}</div>
+            <div class="text-xs text-slate-500">${b.flight} • Sana: ${b.date}</div>
+            <div class="text-sm font-black text-sky-800">${b.price.toLocaleString('uz-UZ')} so‘m</div>
+          `;
+          box.appendChild(item);
+        });
+      }
+      document.getElementById('bookingsModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeBookingsModal() {
+      document.getElementById('bookingsModal').classList.add('hidden');
+    }
+
+    updateBadge();
+    searchFlights();
+    refreshIcons();
+  </script>
+</body>
+</html>
